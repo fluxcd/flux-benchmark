@@ -2,7 +2,9 @@ name: benchmark
 
 on:
   workflow_dispatch:
+  # On pull requests, the benchmark runs only with the run/benchmark label.
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
   push:
     branches: [ 'bench*' ]
 
@@ -11,6 +13,11 @@ permissions:
 
 jobs:
   bench:
+    # Adding another label does not start the benchmark again.
+    if: >-
+      github.event_name != 'pull_request' ||
+      (contains(github.event.pull_request.labels.*.name, 'run/benchmark') &&
+      (github.event.action != 'labeled' || github.event.label.name == 'run/benchmark'))
     strategy:
       matrix:
         RESOURCES: [100, 500, 1000]
